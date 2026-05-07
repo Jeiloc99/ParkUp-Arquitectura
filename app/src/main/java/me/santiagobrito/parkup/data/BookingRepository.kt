@@ -1,4 +1,4 @@
-package me.santiagobrito.parkup
+package me.santiagobrito.parkup.data
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.util.concurrent.TimeUnit
+
+// Nota: Asegúrate de que la clase Booking esté en la carpeta data y tenga el package me.santiagobrito.parkup.data
 
 class BookingRepository(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance(),
@@ -41,13 +43,19 @@ class BookingRepository(
     fun listenMyBookings(): Flow<List<Booking>> =
         if (USE_ORDERED_QUERY) listenMyBookingsOrdered() else listenMyBookingsSimple()
 
-    // Sin orderBy (no requiere índice) — útil para probar ya
+    // Sin orderBy (no requiere índice)
     private fun listenMyBookingsSimple(): Flow<List<Booking>> = callbackFlow {
-        val uid = requireUid()
+        val uid = try { requireUid() } catch (e: Exception) {
+            close(e)
+            return@callbackFlow
+        }
+
         val reg = db.collection("bookings")
             .whereEqualTo("userId", uid)
             .addSnapshotListener { snap, e ->
-                if (e != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                if (e != null) { return@addSnapshotListener }
+                if (snap == null) { trySend(emptyList()); return@addSnapshotListener }
+
                 val list = snap.documents.mapNotNull { d ->
                     d.toObject(Booking::class.java)?.copy(id = d.id)
                 }
@@ -58,12 +66,18 @@ class BookingRepository(
 
     // Con orderBy por fecha (requiere índice compuesto en Firestore)
     private fun listenMyBookingsOrdered(): Flow<List<Booking>> = callbackFlow {
-        val uid = requireUid()
+        val uid = try { requireUid() } catch (e: Exception) {
+            close(e)
+            return@callbackFlow
+        }
+
         val reg = db.collection("bookings")
             .whereEqualTo("userId", uid)
             .orderBy("startAt", Query.Direction.ASCENDING)
             .addSnapshotListener { snap, e ->
-                if (e != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                if (e != null) { return@addSnapshotListener }
+                if (snap == null) { trySend(emptyList()); return@addSnapshotListener }
+
                 val list = snap.documents.mapNotNull { d ->
                     d.toObject(Booking::class.java)?.copy(id = d.id)
                 }
@@ -77,19 +91,18 @@ class BookingRepository(
         db.runTransaction { tx ->
             val ref = db.collection("bookings").document(id)
             val snap = tx.get(ref)
-            if (!snap.exists()) error("No existe la reserva.")
-            val b = snap.toObject(Booking::class.java) ?: error("Datos inválidos.")
+            if (!snap.exists()) throw Exception("No existe la reserva.")
+
+            val b = snap.toObject(Booking::class.java) ?: throw Exception("Datos inválidos.")
 
             val now = System.currentTimeMillis()
             val canCancel = b.status == "reserved" &&
                     now < b.startAt - TimeUnit.MINUTES.toMillis(MIN_ADVANCE_MIN)
 
-            if (!canCancel) error("No se puede cancelar (menos de $MIN_ADVANCE_MIN min).")
+            if (!canCancel) throw Exception("No se puede cancelar (menos de $MIN_ADVANCE_MIN min).")
 
             tx.update(ref, mapOf("status" to "cancelled", "cancelledAt" to now))
             null
         }.await()
     }
 }
-
-

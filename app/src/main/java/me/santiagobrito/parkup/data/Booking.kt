@@ -1,4 +1,4 @@
-package me.santiagobrito.parkup
+package me.santiagobrito.parkup.data
 
 data class Booking(
     val id: String = "",
@@ -10,5 +10,3 @@ data class Booking(
     val createdAt: Long = 0L,
     val cancelledAt: Long? = null
 )
-
-

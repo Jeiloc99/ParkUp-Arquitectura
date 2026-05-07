@@ -13,6 +13,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
+import me.santiagobrito.parkup.Screens.LoginScreen
+import me.santiagobrito.parkup.Screens.RegisterScreen
 import me.santiagobrito.parkup.ui.theme.ParkUpTheme
 
 class MainActivity : ComponentActivity() {
@@ -34,10 +36,10 @@ fun ParkUpApp() {
             val navController = rememberNavController()
             val currentUser = Firebase.auth.currentUser
 
-            // 👇 TU API KEY DE MAPS (por ahora directa; luego puedes moverla a BuildConfig o strings)
-            val mapsApiKey = "TU_API_KEY_DE_GOOGLE_MAPS_AQUI"
+            // Si tienes tu API Key en strings.xml es mejor, si no, déjala aquí
+            val mapsApiKey = "TU_API_KEY_AQUI"
 
-            // Si está logueado va directo al main, si no al login
+            // Verificación inicial de sesión
             val startDestination = if (currentUser != null) "main" else "login"
 
             NavHost(
@@ -46,7 +48,7 @@ fun ParkUpApp() {
                 modifier = Modifier.fillMaxSize()
             ) {
 
-                // ---------- Auth ----------
+                // Pantalla de Login
                 composable("login") {
                     LoginScreen(
                         onClickRegister = { navController.navigate("register") },
@@ -58,6 +60,7 @@ fun ParkUpApp() {
                     )
                 }
 
+                // Pantalla de Registro
                 composable("register") {
                     RegisterScreen(
                         onClickBack = { navController.popBackStack() },
@@ -69,7 +72,7 @@ fun ParkUpApp() {
                     )
                 }
 
-                // ---------- App principal con bottom nav ----------
+                // Contenedor principal (Home, Perfil, etc.)
                 composable("main") {
                     MainScaffold(
                         mapsApiKey = mapsApiKey,
@@ -85,5 +88,3 @@ fun ParkUpApp() {
         }
     }
 }
-
-

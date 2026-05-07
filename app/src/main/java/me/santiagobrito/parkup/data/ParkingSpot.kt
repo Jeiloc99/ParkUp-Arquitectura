@@ -1,4 +1,4 @@
-package me.santiagobrito.parkup
+package me.santiagobrito.parkup.data
 
 data class ParkingSpot(
     val id: String = "",

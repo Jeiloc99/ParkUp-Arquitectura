@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -19,10 +20,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
+import com.google.firebase.auth.ktx.auth
+import com.google.firebase.ktx.Firebase
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
+
+// Importamos todas las pantallas de la nueva estructura
+import me.santiagobrito.parkup.Screens.*
+import me.santiagobrito.parkup.data.*
 
 data class BottomItem(
     val route: String,
@@ -80,10 +85,8 @@ fun MainScaffold(
                 )
             }
 
-            // CALENDARIO
             composable("calendar") { CalendarScreen() }
 
-            // AGREGAR PARQUEADERO
             composable("addParking") {
                 AddParkingScreen(
                     onBack = { navController.popBackStack() },
@@ -91,7 +94,6 @@ fun MainScaffold(
                 )
             }
 
-            // --- PAGOS (pantalla principal) ---
             composable("payments") {
                 PaymentScreen(
                     navigateToTopUp   = { navController.navigate("topup") },
@@ -100,13 +102,14 @@ fun MainScaffold(
                 )
             }
 
-            // --- PANTALLA INTERMEDIA: Pagar mensualidad ---
+            // --- PAGAR MENSUALIDAD ---
             composable("payments/monthly") {
                 val dueDays = if (FakeWallet.planExpiresAt == 0L) 20
                 else (((FakeWallet.planExpiresAt - System.currentTimeMillis())
                         / TimeUnit.DAYS.toMillis(1)).toInt().coerceAtLeast(0))
 
-                val price = 120_000
+                // Definimos el precio como Int para que coincida con lo que espera la pantalla
+                val price: Int = 120000
 
                 MonthlyPaymentScreen(
                     currentPlan    = "Mensualidad vehículo",
@@ -114,13 +117,11 @@ fun MainScaffold(
                     dueInDays      = dueDays,
                     onBack         = { navController.popBackStack() },
                     onSelectMethod = {
-                        // ahora sí vamos a la pantalla de métodos
                         navController.navigate("paymethods/monthly/$price")
                     }
                 )
             }
 
-            // Recargar saldo
             composable("topup") {
                 TopUpScreen(
                     onBack = { navController.popBackStack() },
@@ -130,12 +131,11 @@ fun MainScaffold(
                 )
             }
 
-            // Historial de pagos
             composable("payments/history") {
                 PaymentHistoryScreen(onBack = { navController.popBackStack() })
             }
 
-            // Paga aquí (métodos) para TOPUP
+            // MÉTODOS PARA TOPUP
             composable(
                 route = "paymethods/topup/{amount}",
                 arguments = listOf(navArgument("amount") { type = NavType.LongType })
@@ -148,12 +148,12 @@ fun MainScaffold(
                         FakePayments.events.add(
                             PaymentEvent(type = "TOPUP", method = method, amount = amount)
                         )
-                        navController.popBackStack() // volver a TopUp
+                        navController.popBackStack()
                     }
                 )
             }
 
-            // Paga aquí (métodos) para MENSUALIDAD
+            // MÉTODOS PARA MENSUALIDAD
             composable(
                 route = "paymethods/monthly/{price}",
                 arguments = listOf(navArgument("price") { type = NavType.LongType })
@@ -167,12 +167,11 @@ fun MainScaffold(
                         FakePayments.events.add(
                             PaymentEvent(type = "MONTHLY", method = method, amount = price)
                         )
-                        navController.popBackStack() // volver a Payments
+                        navController.popBackStack()
                     }
                 )
             }
 
-            // PERFIL
             composable("profile") {
                 ProfileScreen(
                     name = userName,
@@ -185,7 +184,6 @@ fun MainScaffold(
                 )
             }
 
-            // EDITAR PERFIL
             composable("editProfile") {
                 EditProfileScreen(
                     initialName = userName,
@@ -213,7 +211,7 @@ private fun BottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(60.dp)
-            .background(Blue)
+            .background(Color(0xFF3B82F6)) // Azul ParkUp
             .padding(horizontal = 28.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -232,4 +230,3 @@ private fun BottomBar(
         }
     }
 }
-

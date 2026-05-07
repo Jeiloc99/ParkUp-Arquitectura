@@ -1,4 +1,4 @@
-package me.santiagobrito.parkup
+package me.santiagobrito.parkup.Screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +14,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+// Definimos el color localmente si no lo tienes global
+private val Blue = Color(0xFF3B82F6)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +59,8 @@ fun EditProfileScreen(
             Text(
                 text = "Actualiza tu información",
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -71,6 +75,7 @@ fun EditProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // El correo se muestra deshabilitado (típico en apps de seguridad)
             OutlinedTextField(
                 value = email,
                 onValueChange = {},
@@ -86,7 +91,6 @@ fun EditProfileScreen(
                 value = phone,
                 onValueChange = {
                     phone = it
-                    // Limpiamos error al ir escribiendo
                     phoneError = null
                 },
                 label = { Text("Número de teléfono") },
@@ -112,12 +116,9 @@ fun EditProfileScreen(
                 onClick = {
                     // Validación del número
                     phoneError = when {
-                        phone.isBlank() ->
-                            "El número de teléfono es obligatorio"
-                        !phone.all { it.isDigit() } ->
-                            "Solo se permiten números en el teléfono"
-                        phone.length != 10 ->
-                            "El número de teléfono debe tener 10 dígitos"
+                        phone.isBlank() -> "El número de teléfono es obligatorio"
+                        !phone.all { it.isDigit() } -> "Solo se permiten números en el teléfono"
+                        phone.length != 10 -> "El número de teléfono debe tener 10 dígitos"
                         else -> null
                     }
 
@@ -131,10 +132,8 @@ fun EditProfileScreen(
                     containerColor = Blue
                 )
             ) {
-                Text("Guardar cambios")
-
+                Text("Guardar cambios", color = Color.White)
             }
         }
     }
 }
-
