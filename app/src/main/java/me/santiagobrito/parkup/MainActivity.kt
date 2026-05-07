@@ -87,4 +87,4 @@ fun ParkUpApp() {
             }
         }
     }
-} // UI optimizada con Compose
+}
