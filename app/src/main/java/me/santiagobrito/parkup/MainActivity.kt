@@ -87,4 +87,4 @@ fun ParkUpApp() {
             }
         }
     }
-}
+} // Conexión a Firebase activa
